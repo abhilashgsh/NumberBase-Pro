@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NumberBase Pro - Professional Number System Converter</title>
+    <meta name="description" content="Professional number system converter supporting binary, octal, decimal, and hexadecimal conversions with advanced features">
+    <meta name="keywords" content="number converter, binary, hexadecimal, octal, decimal, base conversion, calculator">
+    <meta name="author" content="NumberBase Pro">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%236366f1'%3E%3Cpath d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'/%3E%3C/svg%3E">
+    <script src="https://cdn/tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-primary: rgba(30, 41, 59, 0.5); 
+            --bg-secondary: rgba(51, 65, 85, 0.4);
+            --bg-tertiary: rgba(15, 23, 42, 0.6);
+            --border-color: rgba(148, 163, 184, 0.2);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text-primary);
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.95)),
+                url("https://images.pexels.com/photos/1187974/pexels-photo-1187974.jpeg");
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAUVBMVEWFhYWDg4N3d3dtbW17e3t1dXVpaWl9fX1dbW1ra2t/f39vb29wcHCjo6OppqempaWRkZF6enqZmZmbnp6goKChoaGio6DU1NTe3t7i4uLf39/t7e3p6eoAAAAMf4VAAAAA3RSTlPn5eXk4+Xj4eTf3t/f3N7c3Nva29rZ2tXW1dPV09PS0dPPz8/OzMvKysjJysjGyMnKycfHx8bFxMTExMPDw8LCwsHBwcG/v7+/v76+vb29vbm5ubm4uLi3t7e0tLTExcXEw8LEw8LBw8PExsXIycjJycvMzc/P0NHS09XW1tvd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+viI0NAAAAA8gA0wQ3woCIgARCA8BfgJdG/yW/t4/D/ETf/k3AAAA+UlEQVR42uzZ53KrMBCF4XE4BEKgNAiCADiobnV3957//3WXBFA8bs3l2Xte7liSSJIaKMWZpcvo4fR2mDDeSeeo5d/gdrg3hc2IecD50wZ3w90gTHfun/A72pBWhL08v3/nN27bS0s1Yl5/b/v+O8Mvs4M1Yn7+3/f9H4Yf7QZrw/T8P+n3M2/bS0tL4/V/v+5/MW/bS0tJ4v3/f+n0l4KkBLS0paev9/v/n9IuApgS0tKSl9X5/0/sFwFMCWlpS0tr6/T/q9xGApgS0tKSlzX5/1/+zAP8A8L0k9w8y9iUAAAAASUVORK5CYII=');
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .animated-background {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+        }
+
+        .animated-background::before, .animated-background::after {
+            content: '';
+            position: absolute;
+            width: 50vw; height: 50vh;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.3;
+            animation: move-and-glow 30s ease-in-out infinite alternate;
+        }
+
+        .animated-background::before {
+            top: -10%; left: -10%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.2) 0%, transparent 70%);
+            animation-duration: 25s;
+        }
+
+        .animated-background::after {
+            bottom: -10%; right: -10%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%);
+            animation-duration: 35s;
+            animation-delay: -10s;
+        }
+
+        @keyframes move-and-glow {
+            from { transform: translate(0, 0) scale(1) rotate(0deg); }
+            to { transform: translate(20vw, 10vh) scale(1.2) rotate(180deg); }
+        }
+
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: rgba(15, 23, 42, 0.6);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+        }
+
+        .header-content {
+            max-width: 1200px; margin: 0 auto;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .logo {
+            display: flex; align-items: center; gap: 0.75rem;
+            font-weight: 700; font-size: 1.5rem; color: var(--primary-color);
+        }
+
+        .nav-links { display: flex; gap: 2rem; align-items: center; }
+        .nav-link {
+            position: relative; color: var(--text-secondary); text-decoration: none;
+            font-weight: 500; transition: color 0.3s ease;
+            font-size: 0.875rem; padding: 0.25rem 0;
+        }
+        .nav-link:hover { color: var(--text-primary); }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: 0; left: 0;
+            width: 100%; height: 2px; background-color: var(--primary-color);
+            transform: scaleX(0); transform-origin: bottom right;
+            transition: transform 0.3s ease-out;
+        }
+        .nav-link:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+
+        .main-container {
+            min-height: 100vh; display: flex; align-items: center;
+            justify-content: center; padding: 6rem 2rem 2rem;
+        }
+
+        .converter-wrapper {
+            display: grid; grid-template-columns: 1fr auto;
+            gap: 3rem; max-width: 1200px;
+            width: 100%; align-items: start;
+            animation: fadeInSlideUp 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeInSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-panel, .converter-card {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem; padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .info-title {
+            font-size: 1.25rem; font-weight: 700; color: var(--text-primary);
+            margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .base-info {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem; background: var(--bg-tertiary);
+            border-radius: 0.75rem; border: 1px solid transparent;
+            margin-bottom: 0.75rem; transition: all 0.3s ease;
+        }
+        .base-info:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .base-icon {
+            width: 2.5rem; height: 2.5rem; border-radius: 0.5rem;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: white; font-size: 0.875rem;
+        }
+        .base-binary { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .base-octal { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .base-decimal { background: linear-gradient(135deg, #10b981, #059669); }
+        .base-hex { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+        
+        .converter-card::before {
+            content: ''; position: absolute;
+            top: -1px; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+        }
+
+        .card-header { text-align: center; margin-bottom: 2rem; }
+        .card-title {
+            font-size: 1.75rem; font-weight: 700; color: var(--text-primary);
+            margin-bottom: 0.5rem; display: flex; align-items: center;
+            justify-content: center; gap: 0.75rem;
+        }
+        .card-subtitle { color: var(--text-secondary); font-size: 0.875rem; }
+
+        .input-section { margin-bottom: 2rem; }
+        .input-label {
+            display: flex; align-items: center; gap: 0.5rem;
+            font-weight: 600; color: var(--text-primary);
+            margin-bottom: 0.75rem; font-size: 0.875rem;
+        }
+        .input-wrapper { position: relative; }
+        .input-field {
+            width: 100%; padding: 1rem 3rem 1rem 1rem;
+            background: var(--bg-primary); border: 1px solid var(--border-color);
+            border-radius: 0.75rem; color: var(--text-primary);
+            font-size: 1rem; font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            transition: all 0.3s ease; outline: none;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary-color);
+            background: var(--bg-secondary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        .input-field.error {
+            border-color: var(--error-color);
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+        }
+        .input-field.success {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .base-selection {
+            display: grid; grid-template-columns: 1fr auto 1fr;
+            gap: 1rem; align-items: end; margin-bottom: 2rem;
+        }
+        .base-group { display: flex; flex-direction: column; gap: 0.75rem; }
+        .base-select {
+            padding: 1rem; background: var(--bg-primary);
+            border: 1px solid var(--border-color); border-radius: 0.75rem;
+            color: var(--text-primary); font-size: 0.875rem; font-weight: 500;
+            cursor: pointer; transition: all 0.3s ease;
+            appearance: none; -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.75rem center;
+            background-repeat: no-repeat; background-size: 1rem;
+            padding-right: 2.5rem;
+        }
+
+        .base-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            outline: none;
+        }
+        
+        .swap-container {
+            display: flex; align-items: center; justify-content: center;
+            padding-bottom: 1rem;
+        }
+        .swap-button {
+            height: 50px; width: 50px;
+            background: var(--bg-primary); border: 1px solid var(--border-color);
+            border-radius: 0.75rem; color: var(--text-secondary);
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .swap-button:hover {
+            transform: translateY(-3px) rotate(180deg);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: 0 8px 25px 0 rgba(99, 102, 241, 0.2);
+        }
+
+        .action-buttons { display: flex; gap: 1rem; margin-bottom: 2rem; }
+        .btn {
+            flex: 1; padding: 1rem 1.5rem; border: none; border-radius: 0.75rem;
+            font-weight: 600; font-size: 0.875rem; cursor: pointer;
+            transition: all 0.3s ease; display: flex; align-items: center;
+            justify-content: center; gap: 0.5rem; position: relative; overflow: hidden;
+        }
+        .btn-primary {
+            background-color: var(--primary-color); color: white;
+            box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle 120px at var(--mouse-x) var(--mouse-y), rgba(255, 255, 255, 0.25), transparent);
+            border-radius: inherit; opacity: 0; transition: opacity 0.4s;
+        }
+        .btn-primary:hover::before { opacity: 1; }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px 0 rgba(99, 102, 241, 0.3);
+        }
+        .btn:disabled {
+            opacity: 0.5; cursor: not-allowed; transform: none !important;
+        }
+        
+        .icon-btn {
+            background: transparent; border: none; color: var(--text-secondary);
+            cursor: pointer; padding: 0.5rem; border-radius: 50%;
+            width: 36px; height: 36px; display: flex; align-items: center;
+            justify-content: center; transition: all 0.2s ease;
+        }
+        .icon-btn:hover {
+            color: var(--text-primary);
+            background: rgba(148, 163, 184, 0.1);
+            transform: scale(1.1);
+        }
+
+        .result-section {
+            background: var(--bg-primary); border: 1px solid var(--border-color);
+            border-radius: 1rem; padding: 1.5rem; position: relative;
+        }
+        .result-section.success { border-color: var(--accent-color); }
+        .result-section.error { border-color: var(--error-color); }
+
+        .result-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .result-title {
+            font-weight: 600; color: var(--text-primary); display: flex;
+            align-items: center; gap: 0.5rem;
+        }
+        .result-actions { display: flex; gap: 0.5rem; }
+        .result-action:disabled { opacity: 0.5; cursor: not-allowed; }
+        .result-value {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace; font-size: 1.125rem;
+            font-weight: 500; color: var(--text-primary);
+            background: var(--bg-tertiary); padding: 1rem; border-radius: 0.5rem;
+            word-break: break-all; line-height: 1.6; min-height: 3rem;
+            display: flex; align-items: center;
+        }
+
+        .result-value.success { color: var(--accent-color); }
+        .result-value.error { color: var(--error-color); }
+
+        .result-meta {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem; margin-top: 1rem; padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .meta-item { text-align: center; }
+        .meta-label { font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.25rem; }
+        .meta-value { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+        .history-panel {
+            background: var(--bg-primary); border-radius: 1rem; padding: 1.5rem;
+            margin-top: 1.5rem; max-height: 300px; overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+        .history-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .history-title {
+            font-weight: 600; color: var(--text-primary); display: flex;
+            align-items: center; gap: 0.5rem;
+        }
+        .history-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.75rem; background: rgba(148, 163, 184, 0.05);
+            border-radius: 0.5rem; margin-bottom: 0.5rem; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .history-item:hover { background: rgba(148, 163, 184, 0.1); }
+        .history-conversion {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            font-size: 0.75rem; flex-grow: 1;
+        }
+
+        .toast {
+            position: fixed; top: 5rem; right: 2rem; padding: 1rem 1.5rem;
+            border-radius: 0.75rem; color: white; font-weight: 500;
+            z-index: 2000; transform: translateX(120%); opacity: 0;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            display: flex; align-items: center; gap: 0.75rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        }
+
+        .toast.show { transform: translateX(0); opacity: 1; }
+        .toast.success { background: rgba(16, 185, 129, 0.7); border: 1px solid rgba(16, 185, 129, 0.8); }
+        .toast.error { background: rgba(239, 68, 68, 0.7); border: 1px solid rgba(239, 68, 68, 0.8); }
+        .toast.warning { background: rgba(245, 158, 11, 0.7); border: 1px solid rgba(245, 158, 11, 0.8); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            z-index: 2000; display: flex; align-items: center;
+            justify-content: center; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--bg-secondary); border: 1px solid var(--border-color);
+            border-radius: 1.5rem; padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            max-width: 500px; width: 90%;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.show .modal-content { transform: scale(1); }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .modal-title { font-size: 1.5rem; font-weight: 700; }
+        .modal-body {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .modal-body p {
+            margin-bottom: 1rem; line-height: 1.6; color: var(--text-secondary);
+        }
+        
+        /* --- ADDED: Styles for Conversion Steps --- */
+        .step { margin-bottom: 1.5rem; }
+        .step-title { font-weight: 600; color: var(--primary-color); margin-bottom: 0.5rem; }
+        .step-explanation { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+        .step-equation {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+            background-color: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 0.75rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .step-equation sub { font-size: 0.7em; }
+
+        @media (max-width: 1024px) {
+            .converter-wrapper { grid-template-columns: 1fr; gap: 2rem; }
+            .info-panel { order: 2; }
+        }
+        @media (max-width: 768px) {
+            .main-container { padding: 5rem 1rem 1rem; }
+            .converter-card { padding: 1.5rem; }
+            .header { padding: 1rem; }
+            .nav-links { display: none; }
+            .action-buttons { flex-direction: column; }
+            .base-selection { grid-template-columns: 1fr; gap: 1rem; }
+            .swap-container { order: 2; padding: 0; margin: 0.5rem 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+        .btn:focus-visible, .input-field:focus-visible,
+        .base-select:focus-visible, .icon-btn:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-background"></div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="8" fill="url(#gradient)"/>
+                    <path d="M8 12h4v8H8v-8zm6-4h4v12h-4V8zm6 6h4v6h-4v-6z" fill="white"/>
+                    <defs>
+                        <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#6366f1"/>
+                            <stop offset="1" stop-color="#8b5cf6"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                NumberBase Pro
+            </div>
+            <nav class="nav-links">
+                <a href="#converter" class="nav-link">Converter</a>
+                <a href="#historyPanel" class="nav-link">History</a>
+                <a href="#" id="aboutLink" class="nav-link">About</a>
+                <a href="#" id="helpLink" class="nav-link">Help</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <div class="converter-wrapper">
+            <aside class="info-panel">
+                <h3 class="info-title">
+                    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                    Number Systems
+                </h3>
+                <div class="info-content">
+                    <div class="base-info">
+                        <div class="base-icon base-binary">BIN</div>
+                        <div>
+                            <p class="font-semibold text-sm">Binary (Base-2)</p>
+                            <p class="text-xs text-slate-400">Uses digits 0-1. The foundation of modern computing.</p>
+                        </div>
+                    </div>
+                     <div class="base-info">
+                        <div class="base-icon base-octal">OCT</div>
+                        <div>
+                            <p class="font-semibold text-sm">Octal (Base-8)</p>
+                            <p class="text-xs text-slate-400">Uses digits 0-7. Used in some legacy computer systems.</p>
+                        </div>
+                    </div>
+                     <div class="base-info">
+                        <div class="base-icon base-decimal">DEC</div>
+                        <div>
+                            <p class="font-semibold text-sm">Decimal (Base-10)</p>
+                            <p class="text-xs text-slate-400">Uses digits 0-9. The standard system for everyday use.</p>
+                        </div>
+                    </div>
+                     <div class="base-info">
+                        <div class="base-icon base-hex">HEX</div>
+                        <div>
+                            <p class="font-semibold text-sm">Hexadecimal (Base-16)</p>
+                            <p class="text-xs text-slate-400">Uses 0-9 and A-F. Common in programming.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <section id="converter" class="converter-card">
+                <div class="card-header">
+                     <h2 class="card-title">
+                        <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20"><path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"></path></svg>
+                        Number System Converter
+                    </h2>
+                    <p class="card-subtitle">Fast, accurate, and reliable base conversions</p>
+                </div>
+
+                <div class="input-section">
+                    <label for="inputValue" class="input-label">Enter Number to Convert</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="inputValue" placeholder="e.g., 1A3F" class="input-field" autocomplete="off">
+                        <button id="clearInputBtn" class="icon-btn" aria-label="Clear input" style="display: none; position: absolute; top: 50%; right: 0.5rem; transform: translateY(-50%);">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="base-selection">
+                    <div class="base-group">
+                         <label for="fromBase" class="input-label">From</label>
+                         <select id="fromBase" class="base-select">
+                            <option value="16">Hexadecimal (16)</option>
+                            <option value="10">Decimal (10)</option>
+                            <option value="8">Octal (8)</option>
+                            <option value="2">Binary (2)</option>
+                        </select>
+                    </div>
+                    <div class="swap-container">
+                        <button id="swapBtn" class="swap-button" aria-label="Swap bases">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 11.5a.5.5 0 0 0 .5.5h11.793l-3.147 3.146a.5.5 0 0 0 .708.708l4-4a.5.5 0 0 0 0-.708l-4-4a.5.5 0 0 0-.708.708L13.293 11H1.5a.5.5 0 0 0-.5.5zm14-7a.5.5 0 0 1-.5.5H2.707l3.147 3.146a.5.5 0 1 1-.708.708l-4-4a.5.5 0 0 1 0-.708l4-4a.5.5 0 1 1 .708.708L2.707 4H14.5a.5.5 0 0 1 .5.5z"/></svg>
+                        </button>
+                    </div>
+                    <div class="base-group">
+                         <label for="toBase" class="input-label">To</label>
+                         <select id="toBase" class="base-select">
+                            <option value="10">Decimal (10)</option>
+                            <option value="16">Hexadecimal (16)</option>
+                            <option value="8">Octal (8)</option>
+                            <option value="2">Binary (2)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="convertBtn" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+                        <span class="btn-text">Convert</span>
+                    </button>
+                </div>
+
+                <div id="resultSection" class="result-section" style="display: none;">
+                    <div class="result-header">
+                        <h3 class="result-title">Conversion Result</h3>
+                        <div class="result-actions">
+                             <button id="copyBtn" class="icon-btn result-action" aria-label="Copy result">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M13 0H6a2 2 0 0 0-2 2 2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2 2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zM7 2a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V2zM2 4a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4z"/></svg>
+                            </button>
+                            <button id="showStepsBtn" class="icon-btn result-action" aria-label="Show conversion steps" style="display: none;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13h-5a.5.5 0 0 1-.46-.302l-.761-1.77a1.964 1.964 0 0 0-.453-.618A5.984 5.984 0 0 1 2 6zm6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1z"/><path d="M7 14a1 1 0 0 1 1-1h.01a1 1 0 0 1 0 2H8a1 1 0 0 1-1-1z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="resultValue" class="result-value"></div>
+                    <div id="resultMeta" class="result-meta"></div>
+                </div>
+
+                 <div id="historyPanel" class="history-panel" style="display: none;">
+                    <div class="history-header">
+                        <h3 class="history-title">History</h3>
+                        <button id="clearHistoryBtn" class="icon-btn result-action" aria-label="Clear history">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1H2.5zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5zM8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5zm3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0z"/></svg>
+                        </button>
+                    </div>
+                    <div id="historyList"></div>
+                 </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="aboutModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">About NumberBase Pro</h2>
+                <button class="icon-btn close-modal-btn" data-modal="aboutModal" aria-label="Close">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>NumberBase Pro is a sleek, modern, and powerful tool designed for developers, students, and anyone working with different number systems.</p>
+                <p>Built with precision and a user-friendly interface, it provides seamless conversions between Binary, Octal, Decimal, and Hexadecimal bases. It supports large numbers and maintains a history of your conversions for quick access.</p>
+                <p>Created by Abhilash Ghosh</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Help & Instructions</h2>
+                <button class="icon-btn close-modal-btn" data-modal="helpModal" aria-label="Close">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p><strong>How to Use:</strong></p>
+                <p>1. Enter the number you wish to convert in the input field.</p>
+                <p>2. Select the base of the number you entered in the "From" dropdown.</p>
+                <p>3. Select the target base in the "To" dropdown.</p>
+                <p>4. Click the "Convert" button. The result will appear below, along with metadata like character count and bit length.</p>
+                <p>Your recent conversions are automatically saved in the History panel for your convenience.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="stepsModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Conversion Process</h2>
+                <button class="icon-btn close-modal-btn" data-modal="stepsModal" aria-label="Close">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                </button>
+            </div>
+            <div id="stepsBody" class="modal-body">
+                </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const getEl = (id) => document.getElementById(id);
+
+            const elements = {
+                inputValue: getEl('inputValue'), fromBase: getEl('fromBase'),
+                toBase: getEl('toBase'), convertBtn: getEl('convertBtn'),
+                swapBtn: getEl('swapBtn'), clearInputBtn: getEl('clearInputBtn'),
+                resultSection: getEl('resultSection'), resultValue: getEl('resultValue'),
+                resultMeta: getEl('resultMeta'), copyBtn: getEl('copyBtn'),
+                historyPanel: getEl('historyPanel'), historyList: getEl('historyList'),
+                clearHistoryBtn: getEl('clearHistoryBtn'), aboutLink: getEl('aboutLink'),
+                helpLink: getEl('helpLink'), aboutModal: getEl('aboutModal'),
+                helpModal: getEl('helpModal'),
+                // ADDED: Elements for the new steps feature
+                showStepsBtn: getEl('showStepsBtn'),
+                stepsModal: getEl('stepsModal'),
+                stepsBody: getEl('stepsBody'),
+            };
+
+            let history = JSON.parse(localStorage.getItem('conversionHistory')) || [];
+            let conversionStepsHTML = ''; // To store the steps for the current conversion
+
+            const validationPatterns = {
+                '2': /^[01]+$/, '8': /^[0-7]+$/,
+                '10': /^[0-9]+$/, '16': /^[0-9a-fA-F]+$/
+            };
+
+            const resetUIState = () => {
+                elements.inputValue.classList.remove('error', 'success');
+                elements.resultSection.classList.remove('error', 'success');
+                elements.resultSection.style.display = 'none';
+                elements.resultValue.textContent = '';
+                elements.resultMeta.innerHTML = '';
+                elements.showStepsBtn.style.display = 'none'; // Hide steps button
+            };
+
+            const showToast = (message, type = 'success') => {
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.classList.add('show'), 10);
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 500);
+                }, 3000);
+            };
+
+            const isValidInput = (value, base) => {
+                if (!value) return false;
+                return validationPatterns[base].test(value);
+            };
+
+            const convertNumber = () => {
+                const value = elements.inputValue.value.trim().toUpperCase();
+                const from = parseInt(elements.fromBase.value);
+                const to = parseInt(elements.toBase.value);
+
+                if (!isValidInput(value, from)) {
+                    elements.inputValue.classList.add('error');
+                    elements.resultSection.style.display = 'block';
+                    elements.resultSection.classList.add('error');
+                    elements.resultValue.textContent = `Invalid Base-${from} number.`;
+                    showToast('Invalid input for the selected base.', 'error');
+                    return;
+                }
+                
+                let result = '';
+                if (from === to) {
+                    showToast('"From" and "To" bases are the same.', 'warning');
+                    result = value;
+                } else {
+                    try {
+                        const decimalValue = (from === 10) ? BigInt(value) : BigInt(parseInt(value, from));
+                        result = decimalValue.toString(to).toUpperCase();
+                    } catch (e) {
+                        showToast('Error during conversion. Number might be too large.', 'error');
+                        elements.resultValue.textContent = 'Conversion Error';
+                        return;
+                    }
+                }
+                
+                elements.inputValue.classList.remove('error');
+                elements.inputValue.classList.add('success');
+                elements.resultSection.style.display = 'block';
+                elements.resultSection.classList.remove('error');
+                elements.resultSection.classList.add('success');
+                elements.resultValue.textContent = result;
+                
+                // Generate and store steps, then show the button
+                conversionStepsHTML = generateConversionSteps(value, from, to);
+                elements.showStepsBtn.style.display = 'flex';
+                
+                updateMeta(result, to);
+                addToHistory({ value, from, to, result });
+            };
+            
+            // --- ADDED: All logic for generating conversion steps ---
+            const generateConversionSteps = (value, from, to) => {
+                if (from === to) {
+                    return `<div class="step"><p>The input and output bases are the same, so no conversion is needed.</p></div>`;
+                }
+
+                const decimalValue = BigInt(parseInt(value, from));
+
+                if (to === 10) {
+                    return getStepsToDecimal(value, from);
+                }
+                if (from === 10) {
+                    return getStepsFromDecimal(value, to);
+                }
+                
+                // For conversions between non-decimal bases (e.g., Hex to Binary)
+                let stepsHTML = getStepsToDecimal(value, from);
+                stepsHTML += `<hr class="border-t border-gray-600 my-6">`;
+                stepsHTML += getStepsFromDecimal(decimalValue.toString(), to);
+                return stepsHTML;
+            };
+
+            const getStepsToDecimal = (value, from) => {
+                const digits = value.split('').reverse();
+                let calculation = [];
+                let equation = [];
+                let sum = BigInt(0);
+
+                digits.forEach((digit, index) => {
+                    const decimalDigit = parseInt(digit, from);
+                    const term = BigInt(decimalDigit) * (BigInt(from) ** BigInt(index));
+                    sum += term;
+                    calculation.push(`(${digit} × ${from}<sup>${index}</sup>)`);
+                    equation.push(`(${decimalDigit} × ${BigInt(from) ** BigInt(index)})`);
+                });
+                
+                return `
+                    <div class="step">
+                        <h4 class="step-title">Step 1: Convert from Base-${from} to Base-10 (Decimal)</h4>
+                        <p class="step-explanation">Multiply each digit by its positional value (the base raised to the power of the digit's position, starting from 0 on the right) and sum the results.</p>
+                        <div class="step-equation">
+                            ${value}<sub>${from}</sub> = ${calculation.join(' + ')}<br>
+                            = ${equation.join(' + ')}<br>
+                            = ${sum.toString()}<sub>10</sub>
+                        </div>
+                    </div>`;
+            };
+
+            const getStepsFromDecimal = (value, to) => {
+                let num = BigInt(value);
+                if (num === 0n) {
+                    return `
+                        <div class="step">
+                            <h4 class="step-title">Step 1: Convert ${value}<sub>10</sub> to Base-${to}</h4>
+                            <p class="step-explanation">The decimal value is 0, which is 0 in any base.</p>
+                            <div class="step-equation">0<sub>10</sub> = 0<sub>${to}</sub></div>
+                        </div>`;
+                }
+
+                let remainders = [];
+                let steps = [];
+
+                while (num > 0) {
+                    const remainder = num % BigInt(to);
+                    const quotient = num / BigInt(to);
+                    steps.push(`${num} ÷ ${to} = ${quotient} (Remainder: <strong>${remainder.toString(to).toUpperCase()}</strong>)`);
+                    remainders.push(remainder.toString(to).toUpperCase());
+                    num = quotient;
+                }
+
+                return `
+                    <div class="step">
+                        <h4 class="step-title">Step 2: Convert ${value}<sub>10</sub> to Base-${to}</h4>
+                        <p class="step-explanation">Repeatedly divide the decimal number by the target base (${to}) and record the remainders. The result is the sequence of remainders read from bottom to top.</p>
+                        <div class="step-equation">
+                            ${steps.join('<br>')}
+                        </div>
+                        <p class="step-explanation mt-4">Reading the remainders from bottom to top gives the final result:</p>
+                        <div class="step-equation">
+                            ${value}<sub>10</sub> = ${remainders.reverse().join('')}<sub>${to}</sub>
+                        </div>
+                    </div>`;
+            };
+            // --- End of new logic ---
+
+            const updateMeta = (result, to) => {
+                const charCount = result.length;
+                let bits = 0;
+                try {
+                    const decimalValue = BigInt(parseInt(result, to));
+                    if (decimalValue === 0n && result === '0') {
+                        bits = 1;
+                    } else if (decimalValue > 0n) {
+                        bits = decimalValue.toString(2).length;
+                    }
+                } catch(e) {}
+
+                elements.resultMeta.innerHTML = `
+                    <div class="meta-item">
+                        <div class="meta-label">Characters</div>
+                        <div class="meta-value">${charCount}</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-label">Bit Length</div>
+                        <div class="meta-value">${bits > 0 ? bits : 'N/A'}</div>
+                    </div>`;
+            };
+            
+            const renderHistory = () => {
+                elements.historyList.innerHTML = '';
+                if (history.length === 0) {
+                    elements.historyPanel.style.display = 'none';
+                    return;
+                }
+                elements.historyPanel.style.display = 'block';
+                history.forEach((item, index) => {
+                    const el = document.createElement('div');
+                    el.className = 'history-item';
+                    el.dataset.index = index;
+                    el.innerHTML = `
+                        <div class="history-conversion">
+                            <span>${item.value}<sub>${item.from}</sub></span>
+                            <span class="text-slate-400 mx-2">→</span>
+                            <span>${item.result}<sub>${item.to}</sub></span>
+                        </div>`;
+                    el.addEventListener('click', () => {
+                        elements.inputValue.value = item.value;
+                        elements.fromBase.value = item.from;
+                        elements.toBase.value = item.to;
+                        convertNumber();
+                    });
+                    elements.historyList.appendChild(el);
+                });
+            };
+
+            const addToHistory = (conversion) => {
+                history = history.filter(item => !(item.value === conversion.value && item.from === conversion.from && item.to === conversion.to));
+                history.unshift(conversion);
+                if (history.length > 10) history.pop();
+                localStorage.setItem('conversionHistory', JSON.stringify(history));
+                renderHistory();
+            };
+
+            elements.inputValue.addEventListener('input', () => {
+                resetUIState();
+                elements.clearInputBtn.style.display = elements.inputValue.value ? 'flex' : 'none';
+            });
+
+            elements.convertBtn.addEventListener('click', convertNumber);
+            
+            elements.inputValue.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                     e.preventDefault();
+                     convertNumber();
+                }
+            });
+
+            elements.swapBtn.addEventListener('click', () => {
+                [elements.fromBase.value, elements.toBase.value] = [elements.toBase.value, elements.fromBase.value];
+            });
+
+            elements.clearInputBtn.addEventListener('click', () => {
+                elements.inputValue.value = '';
+                resetUIState();
+                elements.clearInputBtn.style.display = 'none';
+            });
+
+            elements.copyBtn.addEventListener('click', () => {
+                if (elements.resultValue.textContent && !elements.resultSection.classList.contains('error')) {
+                    navigator.clipboard.writeText(elements.resultValue.textContent)
+                        .then(() => showToast('Copied to clipboard!', 'success'))
+                        .catch(() => showToast('Failed to copy!', 'error'));
+                }
+            });
+            
+            elements.clearHistoryBtn.addEventListener('click', () => {
+                history = [];
+                localStorage.removeItem('conversionHistory');
+                renderHistory();
+                showToast('History cleared.', 'warning');
+            });
+            
+            const openModal = (modal) => modal.classList.add('show');
+            const closeModal = (modal) => modal.classList.remove('show');
+
+            elements.aboutLink.addEventListener('click', (e) => {
+                e.preventDefault(); openModal(elements.aboutModal);
+            });
+            elements.helpLink.addEventListener('click', (e) => {
+                e.preventDefault(); openModal(elements.helpModal);
+            });
+
+            // ADDED: Event listener for the new show steps button
+            elements.showStepsBtn.addEventListener('click', () => {
+                elements.stepsBody.innerHTML = conversionStepsHTML;
+                openModal(elements.stepsModal);
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) { closeModal(modal); }
+                });
+            });
+
+            document.querySelectorAll('.close-modal-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    closeModal(getEl(btn.dataset.modal));
+                });
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-overlay.show').forEach(closeModal);
+                }
+            });
+            
+            elements.convertBtn.addEventListener('mousemove', e => {
+                const rect = e.target.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                e.target.style.setProperty('--mouse-x', `${x}px`);
+                e.target.style.setProperty('--mouse-y', `${y}px`);
+            });
+
+            renderHistory();
+        });
+    </script>
+</body>
+</html>
